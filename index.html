@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelmoor — Nadir | Evening, Sculpted.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0E0F12;
+      --surface: #1C1E24;
+      --surface-soft: rgba(28, 30, 36, 0.72);
+      --text: #EDE7DC;
+      --muted: rgba(237, 231, 220, 0.64);
+      --accent: #D88A46;
+      --accent-glow: rgba(216, 138, 70, 0.28);
+      --hairline: rgba(237, 231, 220, 0.12);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #hero-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(216, 138, 70, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(14, 15, 18, 0.88) 100%);
+    }
+
+    /* Sticky Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem clamp(1.5rem, 5vw, 4rem);
+      background: linear-gradient(to bottom, rgba(14, 15, 18, 0.86), rgba(14, 15, 18, 0));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(237, 231, 220, 0.06);
+      transition: background 0.4s ease;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    nav { display: flex; align-items: center; gap: 2rem; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+    }
+    nav a:hover { color: var(--text); }
+    .nav-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      border: 1px solid rgba(216, 138, 70, 0.4);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .nav-pill:hover { background: var(--accent); color: var(--bg); }
+
+    main { position: relative; z-index: 10; }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7.5rem clamp(1.5rem, 5vw, 4rem) 3rem;
+      position: relative;
+    }
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hero-center {
+      max-width: 780px;
+      margin: auto 0;
+      padding: 2rem 0;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      display: inline-block;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(3.6rem, 9.5vw, 8.2rem);
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+    }
+    h1 em { font-style: italic; color: var(--accent); font-weight: 300; }
+    .hero-copy {
+      max-width: 480px;
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      color: var(--muted);
+      font-weight: 300;
+    }
+    .hero-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid var(--hairline);
+      padding-top: 1.25rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+    }
+    .scroll-cue { display: flex; align-items: center; gap: 0.75rem; }
+    .scroll-line {
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    /* Marquee Strip */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(28, 30, 36, 0.55);
+      backdrop-filter: blur(8px);
+      padding: 1.05rem 0;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 32s linear infinite;
+    }
+    .marquee-track span {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 2.5rem;
+      white-space: nowrap;
+    }
+    .marquee-track span strong { color: var(--accent); font-weight: 400; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Editorial Sections */
+    .section {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      align-items: center;
+      gap: 2rem;
+      padding: clamp(5rem, 10vh, 8rem) clamp(1.5rem, 5vw, 4rem);
+      position: relative;
+    }
+    .panel {
+      grid-column: 1 / 7;
+      background: var(--surface-soft);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--hairline);
+      padding: clamp(2rem, 4vw, 3.5rem);
+      position: relative;
+      transition: border-color 0.4s ease, transform 0.4s ease;
+    }
+    .panel:hover { border-color: rgba(216, 138, 70, 0.42); }
+    .section.align-right .panel { grid-column: 7 / 13; }
+
+    .section-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-num::after {
+      content: '';
+      height: 1px;
+      width: 36px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.4rem, 4.8vw, 4.1rem);
+      line-height: 1.04;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+    .panel p {
+      color: var(--muted);
+      font-size: 1.04rem;
+      font-weight: 300;
+      margin-bottom: 1.75rem;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      border-top: 1px solid var(--hairline);
+      padding-top: 1.5rem;
+    }
+    .spec-item span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .spec-item strong {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    /* Kinetic Typography Band */
+    .kinetic-band {
+      padding: 6rem clamp(1.5rem, 5vw, 4rem);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .kinetic-word {
+      font-family: var(--serif);
+      font-size: clamp(3.2rem, 10vw, 8.5rem);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(237, 231, 220, 0.24);
+      user-select: none;
+      transition: transform 0.2s linear;
+    }
+    .kinetic-word span {
+      color: var(--text);
+      -webkit-text-stroke: 0;
+    }
+
+    /* Reserve / CTA Section */
+    .reserve {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(5rem, 10vh, 8rem) clamp(1.5rem, 5vw, 4rem);
+    }
+    .reserve-card {
+      max-width: 780px;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(28, 30, 36, 0.88), rgba(14, 15, 18, 0.94));
+      border: 1px solid rgba(216, 138, 70, 0.35);
+      padding: clamp(2.5rem, 6vw, 4.75rem);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 80px rgba(216, 138, 70, 0.08);
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+      padding: 1.15rem 2.5rem;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px var(--accent-glow);
+      background: #e59a57;
+    }
+    .ledger-status {
+      margin-top: 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      min-height: 1.2em;
+    }
+
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      background: rgba(14, 15, 18, 0.92);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      nav { display: none; }
+      .panel, .section.align-right .panel { grid-column: 1 / 13; }
+      .section { min-height: auto; }
+      .spec-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .marquee-track { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <header>
+    <a href="#top" class="brand"><span class="brand-dot"></span>Kelmoor</a>
+    <nav aria-label="Primary">
+      <a href="#circadian">Circadian</a>
+      <a href="#optics">Optics</a>
+      <a href="#botanical">Botanical</a>
+      <a href="#craft">Instrument</a>
+    </nav>
+    <a href="#reserve" class="nav-pill">Winter 2027 Ledger</a>
+  </header>
+
+  <main id="top">
+    <!-- Section 1 -->
+    <section class="hero">
+      <div class="hero-meta">
+        <span>Object 01 — Nadir</span>
+        <span>Basalt &amp; Brushed Brass</span>
+      </div>
+      <div class="hero-center reveal">
+        <span class="eyebrow">Screenless Calm Hardware</span>
+        <h1>Evening,<br /><em>Sculpted.</em></h1>
+        <p class="hero-copy">
+          Meet Nadir—a screenless circadian lamp and dry-botanical diffuser milled from solid basalt and brushed brass. Scroll to step out of the glare and into the quiet hour.
+        </p>
+      </div>
+      <div class="hero-footer">
+        <div class="scroll-cue">
+          <span class="scroll-line"></span>
+          <span>Scroll to Dim the Horizon</span>
+        </div>
+        <span>2700K &rarr; 1400K Fade</span>
+      </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span><strong>NADIR</strong> CIRCADIAN VESSEL</span>
+        <span>ZERO SCREENS &bull; ZERO APPS</span>
+        <span>SOLID 2KG BASALT PLINTH</span>
+        <span>COLD-AIR BOTANICAL FUNNEL</span>
+        <span>NINETY-MINUTE SUNSET CURVE</span>
+        <span><strong>NADIR</strong> CIRCADIAN VESSEL</span>
+        <span>ZERO SCREENS &bull; ZERO APPS</span>
+        <span>SOLID 2KG BASALT PLINTH</span>
+        <span>COLD-AIR BOTANICAL FUNNEL</span>
+        <span>NINETY-MINUTE SUNSET CURVE</span>
+      </div>
+    </div>
+
+    <!-- Section 2 -->
+    <section id="circadian" class="section">
+      <article class="panel reveal" data-parallax="0.06">
+        <div class="section-num">02 / Circadian Rhythm</div>
+        <h2>End the Blue-Light Noise.</h2>
+        <p>
+          Overhead LEDs and glowing feeds tell your nervous system it is still noon. Nadir replaces jarring room lighting with a gradual ninety-minute sunset calibrated to human rest—guiding your evening from pale dusk gold to deep midnight amber.
+        </p>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span>Sunset Duration</span>
+            <strong>90 Minutes</strong>
+          </div>
+          <div class="spec-item">
+            <span>Spectral Shift</span>
+            <strong>2700K to 1400K</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="optics" class="section align-right">
+      <article class="panel reveal" data-parallax="-0.05">
+        <div class="section-num">03 / Architectural Optics</div>
+        <h2>An Ember Held in Brass.</h2>
+        <p>
+          At the center floats a frosted alabaster glass orb framed by a tilted brushed-brass halo that casts shadowless, hearth-warm light across walls and ceilings. Turn the weighted lower ring once to begin the fade.
+        </p>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span>Control Surface</span>
+            <strong>Weighted Brass Dial</strong>
+          </div>
+          <div class="spec-item">
+            <span>Diffusion</span>
+            <strong>360&deg; Shadowless</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Kinetic Typography -->
+    <div class="kinetic-band">
+      <div class="kinetic-word" id="kinetic-word">QUIET <span>THE</span> HOUR</div>
+    </div>
+
+    <!-- Section 4 -->
+    <section id="botanical" class="section">
+      <article class="panel reveal" data-parallax="0.05">
+        <div class="section-num">04 / Dry Diffusion</div>
+        <h2>Scent Without Steam or Flame.</h2>
+        <p>
+          Nested inside the tapered crown sits a whisper-quiet cold-air funnel that releases dry micro-notes of wild cedar, vetiver, and black fig. Zero water tanks, zero residue, and nothing to scrub.
+        </p>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span>Botanical Notes</span>
+            <strong>Cedar, Vetiver, Fig</strong>
+          </div>
+          <div class="spec-item">
+            <span>Acoustic Floor</span>
+            <strong>&lt; 18 dBA Whisper</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="craft" class="section align-right">
+      <article class="panel reveal" data-parallax="-0.06">
+        <div class="section-num">05 / Permanence</div>
+        <h2>Built Like an Instrument.</h2>
+        <p>
+          Anchored by a solid two-kilogram basalt plinth, every seam is held to watchmaker tolerances with a single rotary dial and no companion app required. Designed to age gracefully on your nightstand for decades.
+        </p>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span>Base Mass</span>
+            <strong>2.0 kg Honed Basalt</strong>
+          </div>
+          <div class="spec-item">
+            <span>Connectivity</span>
+            <strong>None Required</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="reserve" class="reserve">
+      <div class="reserve-card reveal">
+        <div class="section-num" style="justify-content:center;">06 / First Foundry Run</div>
+        <h2>Reserve the First Foundry Run.</h2>
+        <p>
+          Each Nadir vessel is individually numbered, hand-calibrated, and paired with three seasonal botanical cartridges. Claim your allocation for the Winter 2027 edition before the studio ledger closes.
+        </p>
+        <button class="cta-btn" id="reserve-btn" type="button">
+          <span>Claim Winter 2027 Allocation</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+        </button>
+        <div class="ledger-status" id="ledger-status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>&copy; 2026 Kelmoor Studio &mdash; Fictional Architectural Hardware Demo</span>
+    <span>Nadir &bull; Winter 2027 Foundry Edition</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="hero-model.js"></script>
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll Reveal
+      var reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !prefersReduced) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('visible'); });
+      }
+
+      // Reserve CTA Interaction
+      var reserveBtn = document.getElementById('reserve-btn');
+      var ledgerStatus = document.getElementById('ledger-status');
+      if (reserveBtn && ledgerStatus) {
+        reserveBtn.addEventListener('click', function () {
+          reserveBtn.disabled = true;
+          reserveBtn.style.opacity = '0.75';
+          ledgerStatus.textContent = 'ALLOCATION LOGGED — FOUNDRY LEDGER #041 RESERVED FOR WINTER 2027.';
+        });
+      }
+
+      // Parallax & Kinetic Type
+      var parallaxEls = document.querySelectorAll('[data-parallax]');
+      var kineticWord = document.getElementById('kinetic-word');
+      var scrollProgress = 0;
+
+      function updateScrollUI() {
+        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        if (prefersReduced) return;
+        parallaxEls.forEach(function (el) {
+          var speed = parseFloat(el.getAttribute('data-parallax')) || 0;
+          var rect = el.getBoundingClientRect();
+          var offset = (rect.top - window.innerHeight * 0.5) * speed;
+          el.style.transform = 'translate3d(0,' + offset.toFixed(1) + 'px,0)';
+        });
+        if (kineticWord) {
+          var shift = (scrollProgress - 0.5) * 90;
+          kineticWord.style.transform = 'translate3d(' + shift.toFixed(1) + 'px,0,0)';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      // Three.js Hero Scene
+      if (typeof THREE === 'undefined') return;
+      var canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      } catch (e) {
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 1.1, 5.4);
+
+      // Lighting
+      var hemiLight = new THREE.HemisphereLight(0xEDE7DC, 0x0E0F12, 0.7);
+      scene.add(hemiLight);
+      var keyLight = new THREE.DirectionalLight(0xF6D8B0, 1.35);
+      keyLight.position.set(4, 6, 4);
+      scene.add(keyLight);
+      var rimLight = new THREE.DirectionalLight(0xD88A46, 0.9);
+      rimLight.position.set(-5, 2, -4);
+      scene.add(rimLight);
+      var orbLight = new THREE.PointLight(0xF3D9A4, 2.2, 10);
+      orbLight.position.set(0, 0.75, 0);
+      scene.add(orbLight);
+
+      // Build inline fallback matching objectIdea
+      var orbMat = null;
+      function buildFallbackNadir() {
+        var group = new THREE.Group();
+        var basaltMat = new THREE.MeshStandardMaterial({ color: 0x1C1E24, roughness: 0.88, metalness: 0.08 });
+        var ceramicMat = new THREE.MeshStandardMaterial({ color: 0x15171C, roughness: 0.55, metalness: 0.15 });
+        var brassMat = new THREE.MeshStandardMaterial({ color: 0xC98A4B, roughness: 0.32, metalness: 0.88 });
+        orbMat = new THREE.MeshStandardMaterial({
+          color: 0xEDE7DC,
+          emissive: 0xF3D9A4,
+          emissiveIntensity: 1.15,
+          roughness: 0.38,
+          metalness: 0.05
+        });
+
+        // 1. Matte basalt rectangular plinth
+        var plinth = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.28, 1.7), basaltMat);
+        plinth.position.y = -1.15;
+        group.add(plinth);
+
+        // 2. Dark ceramic cylinder vessel + brushed-brass rotary dial torus
+        var vessel = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 0.72, 48), ceramicMat);
+        vessel.position.y = -0.66;
+        group.add(vessel);
+
+        var dial = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.055, 20, 64), brassMat);
+        dial.rotation.x = Math.PI / 2;
+        dial.position.y = -0.84;
+        group.add(dial);
+
+        // 3. Precision-tapered inverted cone (cold-air aroma funnel)
+        var funnel = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.48, 40, 1, true), brassMat);
+        funnel.rotation.x = Math.PI;
+        funnel.position.y = -0.06;
+        group.add(funnel);
+
+        // 4. Two slender vertical struts + gently tilted brass halo
+        var strutGeo = new THREE.CylinderGeometry(0.028, 0.028, 1.45, 16);
+        var strutL = new THREE.Mesh(strutGeo, brassMat);
+        strutL.position.set(-0.62, 0.36, 0);
+        var strutR = new THREE.Mesh(strutGeo, brassMat);
+        strutR.position.set(0.62, 0.36, 0);
+        group.add(strutL, strutR);
+
+        var halo = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.036, 20, 72), brassMat);
+        halo.position.y = 0.72;
+        halo.rotation.x = 0.34;
+        halo.rotation.y = 0.22;
+        group.add(halo);
+
+        // 5. Floating frosted-alabaster glowing sphere
+        var orb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 48, 48), orbMat);
+        orb.position.y = 0.72;
+        group.add(orb);
+
+        return group;
+      }
+
+      var hero;
+      try {
+        hero = typeof createHeroModel === 'function' ? createHeroModel(THREE) : null;
+      } catch (e) {
+        hero = null;
+      }
+      if (!hero) hero = buildFallbackNadir();
+
+      // Normalize scale and center
+      var box = new THREE.Box3().setFromObject(hero);
+      var size = new THREE.Vector3();
+      var center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      var maxDim = Math.max(size.x, size.y, size.z) || 1;
+      var scale = 2.55 / maxDim;
+      hero.scale.setScalar(scale);
+      hero.position.sub(center.multiplyScalar(scale));
+      scene.add(hero);
+
+      // Mouse interaction
+      var mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', function (e) {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      var duskColor = new THREE.Color(0xF3D9A4);
+      var midnightColor = new THREE.Color(0xC95B18);
+      var currentColor = new THREE.Color();
+      var clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        var t = clock.getElapsedTime();
+
+        // Shift emissive glow from dusk pale gold to deep midnight amber on scroll
+        currentColor.copy(duskColor).lerp(midnightColor, scrollProgress);
+        orbLight.color.copy(currentColor);
+        orbLight.intensity = 2.3 - scrollProgress * 0.65;
+        if (orbMat) orbMat.emissive.copy(currentColor);
+
+        if (!prefersReduced) {
+          var targetAngle = scrollProgress * Math.PI * 1.65 + t * 0.12 + mouseX * 0.35;
+          var radius = 5.4 - Math.sin(scrollProgress * Math.PI) * 1.35;
+          camera.position.x = Math.sin(targetAngle) * radius;
+          camera.position.z = Math.cos(targetAngle) * radius;
+          camera.position.y = 1.05 - scrollProgress * 0.55 - mouseY * 0.35;
+          hero.position.y = Math.sin(t * 0.9) * 0.04;
+        }
+        camera.lookAt(0, 0.1, 0);
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>
